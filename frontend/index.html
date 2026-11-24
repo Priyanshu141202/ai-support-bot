@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haat: pantry and home essentials</title>
+<style>
+  :root{--brand:#3a1c8c;--brand2:#5b32d6;--pink:#ff3f81;--bg:#f6f4fb;--card:#fff;--ink:#1d1533;--mut:#6b6580;--line:#e6e1f2;
+    --sw-accent:#ff3f81;--sw-onacc:#fff;--sw-head:#3a1c8c;--sw-me:#3a1c8c;color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  header{background:var(--brand);color:#fff;position:sticky;top:0;z-index:50}
+  .bar{display:flex;align-items:center;gap:16px;height:68px}
+  .logo{font-size:28px;font-weight:800;letter-spacing:-.04em}.logo i{color:var(--pink);font-style:normal}
+  .loc{font-size:13px;line-height:1.25;opacity:.9;white-space:nowrap}.loc b{display:block;font-size:14px}
+  .search{flex:1;min-width:120px}
+  .search input{width:100%;font:inherit;border:0;border-radius:12px;padding:11px 16px;background:#fff;color:var(--ink)}
+  .who{font-size:12px;display:flex;flex-direction:column;opacity:.95}
+  .who select{font:inherit;font-size:14px;border:0;border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink)}
+  .cart{background:var(--pink);border-radius:12px;padding:9px 14px;font-weight:700;white-space:nowrap}
+  .pills{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
+  .pills button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 16px;white-space:nowrap}
+  .pills button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;margin:6px 0 10px;padding:34px;border-radius:20px;
+    background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;overflow:hidden}
+  .hero h1{font-size:clamp(26px,4.5vw,42px);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+  .hero p{margin:0 0 18px;opacity:.9;max-width:44ch}
+  .hero button{border:0;background:var(--pink);color:#fff;font-weight:700;border-radius:12px;padding:11px 20px}
+  .art{display:flex;gap:10px;justify-content:center;font-size:54px}
+  .art span{background:rgba(255,255,255,.16);border-radius:18px;padding:14px 12px}
+  .art span:nth-child(2){transform:translateY(-14px)}
+  .perks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px}
+  .perks div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--mut)}
+  .perks b{display:block;color:var(--ink);font-size:15px}
+  h2{font-size:22px;margin:28px 0 14px;letter-spacing:-.01em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column}
+  .tile{height:116px;border-radius:12px;background:var(--t);display:grid;place-items:center;font-size:58px}
+  .card h3{font-size:15px;font-weight:600;margin:10px 0 0;line-height:1.3}.card small{color:var(--mut)}
+  .buy{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+  .buy b{font-size:16px}
+  .add{border:1.5px solid var(--pink);color:var(--pink);background:#fff;border-radius:10px;padding:5px 18px;font-weight:700}
+  .add:hover{background:var(--pink);color:#fff}
+  .qty{display:flex;align-items:center;background:var(--pink);color:#fff;border-radius:10px;font-weight:700}
+  .qty button{border:0;background:none;color:#fff;font-size:18px;width:32px;height:30px}
+  .empty{color:var(--mut);padding:20px 0}
+  .orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+  .order .top{display:flex;justify-content:space-between;align-items:center}
+  .st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+  .st.shipped{background:#e0ecff;color:#1b4fb0}.st.processing{background:#fff1d6;color:#8a5a00}.st.delivered{background:#dcf5e6;color:#12683a}
+  .order button{align-self:flex-start;margin-top:4px;border:0;background:none;color:var(--brand2);font-weight:600;padding:0}
+  .order button:hover{text-decoration:underline}
+  footer{padding:36px 0 110px;color:var(--mut);font-size:14px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;padding:24px}.art{display:none}.perks{grid-template-columns:1fr}.loc,.who span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">haat<i>.</i></div>
+  <div class="loc">Delivering to<b>Home, Sector 21</b></div>
+  <div class="search"><input id="q" type="search" placeholder="Search for tea, snacks, home goods" aria-label="Search products"></div>
+  <label class="who"><span>Signed in as</span><select id="user"><option>u1</option><option>u2</option></select></label>
+  <div class="cart" id="cart">Cart ₹0</div>
+</div></header>
+
+<main class="wrap">
+  <div class="pills" id="pills"></div>
+  <section class="hero">
+    <div><h1>Pantry and home essentials, at your door</h1>
+      <p>Small-batch tea, snacks and handmade pieces. Free delivery above ₹499 and easy 7-day returns.</p>
+      <button type="button" onclick="SupportWidget.open()">Chat with support</button></div>
+    <div class="art" aria-hidden="true"><span>☕</span><span>🪔</span><span>🍯</span></div>
+  </section>
+  <div class="perks"><div><b>Free delivery above ₹499</b>Ships in 3 to 5 business days</div>
+    <div><b>7-day returns</b>Unused items, with the bill</div><div><b>Support in the corner</b>Ask about any order</div></div>
+
+  <h2 id="shop">Best sellers</h2>
+  <div class="grid" id="grid"></div>
+
+  <h2 id="orders">Your orders</h2>
+  <div class="orders" id="orderList"></div>
+</main>
+<footer><div class="wrap">Demo shop for the support bot project. Products and orders are sample data.</div></footer>
+
+<script>
+const P = [
+ ["Masala chai blend","250 g",240,"Tea & coffee","☕","#fde8d7"],["Green tea","25 bags",199,"Tea & coffee","🍵","#dff3e4"],
+ ["Filter coffee powder","200 g",280,"Tea & coffee","🫘","#eadccf"],["Roasted peanuts","200 g",120,"Snacks","🥜","#f9ecd0"],
+ ["Millet cookies","150 g",150,"Snacks","🍪","#f6e3cf"],["Dark chocolate","80 g",180,"Snacks","🍫","#e8dcd6"],
+ ["Groundnut oil","1 L",410,"Pantry","🫒","#e9f0cf"],["Wild honey","500 g",350,"Pantry","🍯","#fff0c2"],
+ ["Red chilli powder","200 g",90,"Pantry","🌶️","#fddcdc"],["Brass diya set","Set of 4",650,"Home","🪔","#fff1d6"],
+ ["Block-print tote","Cotton",499,"Home","👜","#e0e6fb"],["Blue pottery mug","350 ml",320,"Home","🏺","#dbeaf9"]
+].map((p,i)=>({id:i,name:p[0],unit:p[1],price:p[2],cat:p[3],icon:p[4],tint:p[5]}));
+const CATS=["All","Tea & coffee","Snacks","Pantry","Home"];
+const ORDERS={u1:[["A101","Block-print tote","Shipped, arriving in 2 days","shipped","Shipped"],["A102","Brass diya set","Processing, about 5 days","processing","Processing"]],
+              u2:[["B201","Cotton gamcha","Delivered","delivered","Delivered"]]};
+const qty={}; let cat="All", term="";
+const $=s=>document.querySelector(s), inr=n=>"₹"+n.toLocaleString("en-IN");
+
+function pills(){$("#pills").innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");}
+function grid(){
+  const list=P.filter(p=>(cat==="All"||p.cat===cat)&&p.name.toLowerCase().includes(term));
+  $("#grid").innerHTML=list.length?list.map(p=>`<div class="card"><div class="tile" style="--t:${p.tint}" aria-hidden="true">${p.icon}</div>
+    <h3>${p.name}</h3><small>${p.unit}</small><div class="buy"><b>${inr(p.price)}</b>${qty[p.id]
+    ?`<div class="qty"><button data-d="-1" data-i="${p.id}" aria-label="Remove one">−</button>${qty[p.id]}<button data-d="1" data-i="${p.id}" aria-label="Add one">+</button></div>`
+    :`<button class="add" data-d="1" data-i="${p.id}">Add</button>`}</div></div>`).join(""):'<p class="empty">Nothing matches that search. Try another word.</p>';
+  const n=Object.values(qty).reduce((a,b)=>a+b,0), t=P.reduce((a,p)=>a+(qty[p.id]||0)*p.price,0);
+  $("#cart").textContent=n?`Cart · ${n} item${n>1?"s":""} · ${inr(t)}`:"Cart ₹0";
+}
+function orders(){
+  $("#orderList").innerHTML=ORDERS[$("#user").value].map(o=>`<div class="order"><div class="top"><b>Order ${o[0]}</b><span class="st ${o[3]}">${o[4]}</span></div>
+    <span>${o[1]}</span><small>${o[2]}</small><button type="button" data-ask="Where is my order ${o[0]}?">Ask support about this order</button></div>`).join("");
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-c]"), d=e.target.closest("[data-d]"), a=e.target.closest("[data-ask]");
+  if(c){cat=c.dataset.c;pills();grid();}
+  if(d){const i=+d.dataset.i;qty[i]=Math.max(0,(qty[i]||0)+ +d.dataset.d);grid();}
+  if(a)SupportWidget.open(a.dataset.ask);
+});
+$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();grid();};
+$("#user").onchange=()=>{orders();SupportWidget.setUser($("#user").value);};
+pills();grid();orders();
+</script>
+<script src="widget.js" data-api="" data-user="u1"></script>
+</body>
+</html>
